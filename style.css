@@ -38,10 +38,12 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; max-width: 100%; overflow-x: hidden; }
 
 body {
   margin: 0;
+  max-width: 100%;
+  overflow-x: hidden;
   background: var(--bg-paper);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
@@ -64,9 +66,11 @@ body {
 .wrap {
   position: relative;
   z-index: 1;
+  width: 100%;
   max-width: 1120px;
   margin: 0 auto;
   padding: 0 24px;
+  overflow-x: hidden;
 }
 
 header.nav {
@@ -126,8 +130,13 @@ header.nav {
   align-items: start;
 }
 
+.hero > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 @media (max-width: 900px) {
-  .hero { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
 }
 
 .eyebrow {
@@ -221,6 +230,8 @@ header.nav {
   border-radius: 2px;
   padding: 16px;
   position: relative;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .demo-head {
@@ -261,7 +272,8 @@ header.nav {
 
 .demo-input {
   flex: 1;
-  min-width: 170px;
+  min-width: 0;
+  max-width: 100%;
   padding: 7px 10px;
   border-radius: 2px;
   border: 1px solid var(--border);
@@ -295,7 +307,9 @@ header.nav {
 }
 
 @media (max-width: 560px) {
-  .demo-canvas { grid-template-columns: 1fr; }
+  .wrap { padding: 0 16px; }
+  .demo-board { padding: 12px; }
+  .demo-canvas { grid-template-columns: minmax(0, 1fr); }
 }
 
 .demo-link-card {
@@ -303,6 +317,8 @@ header.nav {
   border: 1px solid var(--border);
   border-radius: 2px;
   padding: 9px 10px;
+  min-width: 0;
+  max-width: 100%;
   transition: border-color 0.1s ease;
 }
 
@@ -353,6 +369,9 @@ header.nav {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11px;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
   max-height: 110px;
   overflow-y: auto;
 }
