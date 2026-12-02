@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Linkclump: Batch Link Lasso — Safari Multi-Open &amp; URL Copy</title>
+  <meta name="description" content="Draw a selection lasso across Safari links to batch-open background tabs, strip UTM trackers, filter with regex, and export Markdown, CSV, or Netscape Bookmarks." />
+  <link rel="canonical" href="https://geometry-dash-4all.github.io/linkclump-site/" />
+  <meta property="og:title" content="Linkclump: Batch Link Lasso" />
+  <meta property="og:description" content="Safari Multi-Open &amp; URL Copy across Mac, iPhone, and iPad. Zero tracking, 100% on-device." />
+  <meta property="og:image" content="https://geometry-dash-4all.github.io/linkclump-site/og-image.png" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <svg class="site-grid-svg" aria-hidden="true">
+    <defs>
+      <pattern id="site-subgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="currentColor" stroke-width="0.6" />
+      </pattern>
+      <pattern id="site-majorgrid" width="80" height="80" patternUnits="userSpaceOnUse">
+        <rect width="80" height="80" fill="url(#site-subgrid)" />
+        <path d="M 80 0 L 0 0 0 80" fill="none" stroke="currentColor" stroke-width="1.1" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#site-majorgrid)" />
+  </svg>
+
+  <div class="wrap">
+    <header class="nav">
+      <a class="nav-brand" href="index.html">
+        <img src="icon.png" alt="Linkclump icon" />
+        <span>LINKCLUMP</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html" class="active">Home</a>
+        <a href="#lasso-demo">Live Lasso Lab</a>
+        <a href="support.html">Support</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">SAFARI WEB EXTENSION · MAC, IPHONE &amp; IPAD</div>
+        <h1>Draw a Lasso Over Links. Open Tabs or Copy Markdown Instantly.</h1>
+        <p class="hero-sub">
+          Hold <strong>Option + Drag</strong> in Safari on Mac or iPad trackpad—or tap the touch <strong>Batch Harvester</strong> on iPhone—to capture dozens of links at once, strip UTM trackers, filter by regex, and open tabs in a smooth 120ms staggered queue.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="support.html#install">Safari Setup Guide</a>
+          <a class="btn btn-amber" href="#lasso-demo">Try Interactive Lasso</a>
+        </div>
+        <div class="spec-pills">
+          <span class="spec-pill">Option + Drag Lasso</span>
+          <span class="spec-pill">120ms Tab Queue</span>
+          <span class="spec-pill">Strip UTM &amp; fbclid</span>
+          <span class="spec-pill">Markdown · CSV · HTML</span>
+          <span class="spec-pill">Data Not Collected</span>
+        </div>
+      </div>
+
+      <!-- Interactive Live Drag-Box Lasso Demo -->
+      <div class="demo-board" id="lasso-demo">
+        <div class="demo-head">
+          <span class="demo-title">INTERACTIVE LASSO SANDBOX (DRAG OR CLICK CARDS)</span>
+          <span class="demo-badge" id="demoCountBadge">3 links selected</span>
+        </div>
+
+        <div class="demo-controls">
+          <input id="demoFilterInput" class="demo-input" type="text" placeholder="Filter by keyword or regex (e.g. arxiv|swift)..." />
+          <label class="demo-check">
+            <input id="demoStripChk" type="checkbox" checked />
+            <span>Strip UTM</span>
+          </label>
+          <button id="demoSelectAllBtn" type="button" class="mini-btn">Select All</button>
+          <button id="demoClearBtn" type="button" class="mini-btn">Clear</button>
+        </div>
+
+        <div class="demo-canvas" id="demoCanvas">
+          <div class="demo-link-card selected" data-id="d1">
+            <span class="tag">ARXIV</span>
+            <a href="https://arxiv.org/abs/2402.01927?utm_source=digest" onclick="return false;">Speculative Decoding on Edge Devices</a>
+            <div class="url-txt">https://arxiv.org/abs/2402.01927?utm_source=digest</div>
+          </div>
+          <div class="demo-link-card selected" data-id="d2">
+            <span class="tag">GITHUB</span>
+            <a href="https://github.com/apple/swift-syntax?fbclid=IwAR123" onclick="return false;">apple/swift-syntax Repository</a>
+            <div class="url-txt">https://github.com/apple/swift-syntax?fbclid=IwAR123</div>
+          </div>
+          <div class="demo-link-card selected" data-id="d3">
+            <span class="tag">APPLE DOCS</span>
+            <a href="https://developer.apple.com/documentation/safariservices?utm_campaign=wwdc" onclick="return false;">Safari Web Extensions Guide</a>
+            <div class="url-txt">https://developer.apple.com/documentation/safariservices?utm_campaign=wwdc</div>
+          </div>
+          <div class="demo-link-card" data-id="d4">
+            <span class="tag">HACKERNEWS</span>
+            <a href="https://news.ycombinator.com/item?id=42010441&si=abc" onclick="return false;">Show HN: Blueprint UI Architecture</a>
+            <div class="url-txt">https://news.ycombinator.com/item?id=42010441&amp;si=abc</div>
+          </div>
+          <div class="demo-marquee" id="demoMarquee"></div>
+        </div>
+
+        <pre class="demo-output" id="demoOutput"></pre>
+
+        <div class="demo-actions">
+          <button id="demoCopyMdBtn" type="button" class="mini-btn primary">Copy Markdown</button>
+          <button id="demoCopyCsvBtn" type="button" class="mini-btn">Copy CSV</button>
+          <button id="demoCopyUrlsBtn" type="button" class="mini-btn">Copy Clean URLs</button>
+          <span id="demoStatusMsg" style="font-family:ui-monospace,monospace;font-size:11.5px;color:var(--good);font-weight:700;align-self:center;"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Engineered for Fast Safari Research &amp; Zero Tab Stutter</h2>
+      <div class="feature-grid">
+        <div class="cad-panel">
+          <h3>Shadow DOM Drag Lasso</h3>
+          <p>Hold Option + Drag (or Shift + Drag / Lasso Mode via ⌥⇧L) to draw a dashed marquee around links on HackerNews, arXiv, GitHub, or search results.</p>
+        </div>
+        <div class="cad-panel">
+          <h3>120ms Staggered Tab Queue</h3>
+          <p>Opens background Safari tabs in a paced queue so opening 20+ research papers never freezes your browser or spikes memory.</p>
+        </div>
+        <div class="cad-panel">
+          <h3>Touch Harvester &amp; Offline App</h3>
+          <p>Scan and check links directly on iPhone &amp; iPad, strip UTM/fbclid trackers, and export Netscape Bookmarks, Markdown, or CSV in the native Companion App.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Mac, iPhone &amp; iPad Blueprint Studio</h2>
+      <div class="gallery-grid">
+        <div class="gallery-card">
+          <img src="assets/preview-1.jpg" alt="Linkclump drag lasso in Safari" />
+          <div class="cap">01 · SAFARI DRAG LASSO &amp; 392PX BLUEPRINT POPUP</div>
+        </div>
+        <div class="gallery-card">
+          <img src="assets/preview-2.jpg" alt="Linkclump Harvester and regex filtering" />
+          <div class="cap">02 · TOUCH HARVESTER, REGEX FILTER &amp; UTM STRIP</div>
+        </div>
+        <div class="gallery-card">
+          <img src="assets/preview-3.jpg" alt="Native Universal Companion App" />
+          <div class="cap">03 · UNIVERSAL LASSO LAB &amp; BOOKMARKS EXPORTER</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site">
+      <div>
+        <a href="index.html">Home</a>
+        <a href="support.html">Support &amp; Setup</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/geometry-dash-4all/linkclump-site/issues/new" rel="noopener">Support Tracker</a>
+      </div>
+      <div>© 2026 Linkclump: Batch Link Lasso. Data Not Collected.</div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('demoCanvas');
+      const marquee = document.getElementById('demoMarquee');
+      const filterInput = document.getElementById('demoFilterInput');
+      const stripChk = document.getElementById('demoStripChk');
+      const countBadge = document.getElementById('demoCountBadge');
+      const outputEl = document.getElementById('demoOutput');
+      const statusMsg = document.getElementById('demoStatusMsg');
+      const cards = Array.from(canvas.querySelectorAll('.demo-link-card'));
+
+      let dragging = null;
+
+      function cleanUrl(raw) {
+        if (!stripChk.checked) return raw;
+        try {
+          const u = new URL(raw);
+          const drop = [];
+          u.searchParams.forEach((_, k) => {
+            const lk = k.toLowerCase();
+            if (lk.startsWith('utm_') || ['fbclid', 'gclid', 'si'].includes(lk)) drop.push(k);
+          });
+          drop.forEach((k) => u.searchParams.delete(k));
+          return u.href;
+        } catch (_) {
+          return raw;
+        }
+      }
+
+      function getSelectedItems() {
+        const q = (filterInput.value || '').trim();
+        let matcher = null;
+        if (q) {
+          try {
+            const re = new RegExp(q, 'i');
+            matcher = (s) => re.test(s);
+          } catch (_) {
+            matcher = (s) => s.toLowerCase().includes(q.toLowerCase());
+          }
+        }
+
+        return cards
+          .filter((c) => c.classList.contains('selected'))
+          .map((c) => {
+            const a = c.querySelector('a');
+            const title = a.textContent.trim();
+            const url = cleanUrl(a.getAttribute('href'));
+            return { title, url };
+          })
+          .filter((item) => !matcher || matcher(item.title + ' ' + item.url));
+      }
+
+      function render() {
+        cards.forEach((c) => {
+          const a = c.querySelector('a');
+          c.querySelector('.url-txt').textContent = cleanUrl(a.getAttribute('href'));
+        });
+        const items = getSelectedItems();
+        countBadge.textContent = `${items.length} link${items.length === 1 ? '' : 's'} selected`;
+        outputEl.textContent = items.length
+          ? items.map((i) => `[${i.title}](${i.url})`).join('\n')
+          : '(Drag across cards or click cards to select links)';
+      }
+
+      canvas.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        const rect = canvas.getBoundingClientRect();
+        dragging = {
+          startX: e.clientX - rect.left,
+          startY: e.clientY - rect.top,
+          moved: false
+        };
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        const rect = canvas.getBoundingClientRect();
+        const curX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+        const curY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+        if (Math.hypot(curX - dragging.startX, curY - dragging.startY) < 6) return;
+        dragging.moved = true;
+
+        const left = Math.min(dragging.startX, curX);
+        const top = Math.min(dragging.startY, curY);
+        const width = Math.abs(curX - dragging.startX);
+        const height = Math.abs(curY - dragging.startY);
+
+        marquee.style.display = 'block';
+        marquee.style.left = left + 'px';
+        marquee.style.top = top + 'px';
+        marquee.style.width = width + 'px';
+        marquee.style.height = height + 'px';
+
+        const box = { left: rect.left + left, top: rect.top + top, right: rect.left + left + width, bottom: rect.top + top + height };
+        cards.forEach((card) => {
+          const cr = card.getBoundingClientRect();
+          const hit = !(box.right < cr.left || box.left > cr.right || box.bottom < cr.top || box.top > cr.bottom);
+          card.classList.toggle('selected', hit);
+        });
+        render();
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        marquee.style.display = 'none';
+        dragging = null;
+      });
+
+      cards.forEach((card) => {
+        card.addEventListener('click', () => {
+          card.classList.toggle('selected');
+          render();
+        });
+      });
+
+      filterInput.addEventListener('input', render);
+      stripChk.addEventListener('change', render);
+      document.getElementById('demoSelectAllBtn').addEventListener('click', () => {
+        cards.forEach((c) => c.classList.add('selected'));
+        render();
+      });
+      document.getElementById('demoClearBtn').addEventListener('click', () => {
+        cards.forEach((c) => c.classList.remove('selected'));
+        render();
+      });
+
+      async function copyOut(text, label) {
+        statusMsg.textContent = label;
+        try {
+          if (navigator.clipboard) await navigator.clipboard.writeText(text);
+        } catch (_) {}
+      }
+
+      document.getElementById('demoCopyMdBtn').addEventListener('click', () => {
+        const items = getSelectedItems();
+        copyOut(items.map((i) => `[${i.title}](${i.url})`).join('\n'), `COPIED ${items.length} MARKDOWN LINKS`);
+      });
+      document.getElementById('demoCopyCsvBtn').addEventListener('click', () => {
+        const items = getSelectedItems();
+        const csv = ['title,url', ...items.map((i) => `"${i.title.replace(/"/g, '""')}","${i.url}"`)].join('\n');
+        copyOut(csv, `COPIED ${items.length} CSV ROWS`);
+      });
+      document.getElementById('demoCopyUrlsBtn').addEventListener('click', () => {
+        const items = getSelectedItems();
+        copyOut(items.map((i) => i.url).join('\n'), `COPIED ${items.length} CLEAN URLS`);
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
