@@ -112,7 +112,7 @@ header.nav {
 .nav-links a {
   color: var(--muted);
   text-decoration: none;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: inherit;
   font-size: 13px;
   font-weight: 700;
 }
@@ -188,7 +188,7 @@ header.nav {
   background: var(--surface);
   color: var(--text);
   text-decoration: none;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: inherit;
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
